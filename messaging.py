@@ -46,23 +46,24 @@ def listening(iface):
                 payload = packet[17:]
 
                 if msg_type == FILE_START:
-                    file_name = payload.decode('utf-8', errors='replace')
+                    relative_path = payload.decode('utf-8', errors='replace')
                     file_transfer[file_id] = {
-                        "file_name": file_name,
+                        "file_name": relative_path,
                         "data": b""
                     }
-                    print(src_mac + " envía el archivo: '" + file_name + "'", flush=True)
+                    print(src_mac + " envía el archivo: '" + relative_path + "'", flush=True)
 
                 elif msg_type == FILE_DATA and file_id in file_transfer:
                     file_transfer[file_id]["data"] += payload
 
                 elif msg_type == FILE_END and file_id in file_transfer:
-                    file_name = file_transfer[file_id]["file_name"]
+                    relative_path = file_transfer[file_id]["file_name"]
                     file_data = file_transfer[file_id]["data"]
-                    save_path = os.path.join(os.getcwd(), file_name)
+                    save_path = os.path.join(os.getcwd(), relative_path)
+                    os.makedirs(os.path.dirname(save_path), exist_ok=True)  # Crea directorios si no existen
                     with open(save_path, 'wb') as f:
                         f.write(file_data)
-                    print("Archivo '" + file_name + "' recibido y guardado en '" + save_path + "'"+ "\n> ", end='', flush=True)
+                    print("Archivo '" + relative_path + "' recibido y guardado en '" + save_path + "'"+ "\n> ", end='', flush=True)
                     del file_transfer[file_id]
 
                 else:
