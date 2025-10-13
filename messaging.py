@@ -41,7 +41,6 @@ def listening(iface):
             src_mac = bytes_to_mac(packet[6:12])
             eth_type = struct.unpack('!H', packet[12:14])[0]
 
-            # Ignorar mensajes enviados por la propia MAC
             if src_mac == local_mac:
                 continue
 
@@ -72,6 +71,16 @@ def listening(iface):
 
                 else:
                     payload = packet[14:].decode('utf-8', errors='replace')
-                    print(src_mac + ": " + payload + "\n> ", end='', flush=True)
+
+                    if payload.startswith("NEW_CLIENT:"):
+                        new_mac = payload[11:]
+                        print("Nuevo cliente detectado con MAC: " + new_mac+ "\n> ", end='', flush=True)
+                    elif payload == "DISCOVER_MACS":
+                        send_message(iface, src_mac, "MAC:" + local_mac)
+                    elif payload.startswith("MAC:"):
+                        mac = payload[4:]
+                        print("Cliente encontrado con MAC: " + mac, flush=True)
+                    else:
+                        print(src_mac + ": " + payload + "\n> ", end='', flush=True)
 
 

@@ -7,12 +7,16 @@ def main():
     
     listener_thread = threading.Thread(target=listening, args=(iface,), daemon=True)
     listener_thread.start()
+    send_message(iface, "ff:ff:ff:ff:ff:ff", "NEW_CLIENT:" + local_mac)
+
     print("Tu MAC es: " + local_mac, flush=True)
     print("\nSelecciona una opción:", flush=True)
     print("1. Enviar mensaje", flush=True)
-    print("2. Enviar archivo", flush=True)
-    print("3. Salir del chat", flush=True)
-    print("4. Enviar mensaje de broadcast", flush=True)
+    print("2. Enviar archivo o carpeta", flush=True)
+    print("3. Broadcast", flush=True)
+    print("4. Ver clientes de la red", flush=True)
+    print("5. Salir", flush=True)
+
     while True:
         opcion = input("> ").strip()
 
@@ -25,11 +29,13 @@ def main():
             file_path = input("Ruta del archivo a enviar: ").strip()
             send_file(iface, dst_mac, file_path) 
         elif opcion == "3":
+            mensaje = input("Broadcast: ")
+            send_message(iface, "ff:ff:ff:ff:ff:ff", mensaje)
+        elif opcion == "4":
+            send_message(iface, "ff:ff:ff:ff:ff:ff", "DISCOVER_MACS")
+        elif opcion == "5":
             print("Saliendo del chat...", flush=True)
             break
-        elif opcion == "4":
-            mensaje = input("Mensaje de broadcast: ")
-            send_message(iface, "ff:ff:ff:ff:ff:ff", mensaje)
         else:
             print("Opción inválida. Intenta de nuevo.", flush=True)
 
