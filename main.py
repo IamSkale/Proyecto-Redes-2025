@@ -12,6 +12,7 @@ def main():
     print("1. Enviar mensaje", flush=True)
     print("2. Enviar archivo", flush=True)
     print("3. Salir del chat", flush=True)
+    print("4. Enviar mensaje de broadcast", flush=True)
     while True:
         opcion = input("> ").strip()
 
@@ -26,6 +27,9 @@ def main():
         elif opcion == "3":
             print("Saliendo del chat...", flush=True)
             break
+        elif opcion == "4":
+            mensaje = input("Mensaje de broadcast: ")
+            send_message(iface, "ff:ff:ff:ff:ff:ff", mensaje)
         else:
             print("Opción inválida. Intenta de nuevo.", flush=True)
 

@@ -41,7 +41,11 @@ def listening(iface):
             src_mac = bytes_to_mac(packet[6:12])
             eth_type = struct.unpack('!H', packet[12:14])[0]
 
-            if eth_type == ETH_P_CUSTOM and src_mac != local_mac:  
+            # Ignorar mensajes enviados por la propia MAC
+            if src_mac == local_mac:
+                continue
+
+            if eth_type == ETH_P_CUSTOM and (dst_mac == local_mac or dst_mac == "ff:ff:ff:ff:ff:ff"):
                 msg_type, file_id = struct.unpack('!BH', packet[14:17])
                 payload = packet[17:]
 
